@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const WORKOUTS = [
   { id:"11.1", year:2011, tipo:"AMRAP", tiempo:"10 min", movs:["Double-Unders","Power Snatch"], reps:"30 DU / 15 PS (75/55 lb)", nota:"" },
@@ -137,7 +137,7 @@ const PROB_TIERS = [
 
 const TIPO_ICON = { "AMRAP":"🔄","Por tiempo":"⏱️","1-RM":"🏋️","1-RM complejo":"🏋️","Por tiempo + 1-RM":"⏱️" };
 
-function CandidateRow({ c }) {
+function CandidateRow({ c, isMobile }) {
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -171,17 +171,19 @@ function CandidateRow({ c }) {
         </div>
 
         {/* Name */}
-        <div style={{flex:1, fontWeight:"700", fontSize:"0.9rem", color:"#1a252f", fontFamily:"'Arial',sans-serif"}}>
+        <div style={{flex:1, fontWeight:"700", fontSize: isMobile ? "0.8rem" : "0.9rem", color:"#1a252f", fontFamily:"'Arial',sans-serif", lineHeight: "1.2"}}>
           {c.mov}
         </div>
 
         {/* Category pill */}
-        <span style={{
-          background:c.bg, color:c.color, border:`1px solid ${c.border}`,
-          fontSize:"0.62rem", padding:"3px 8px", borderRadius:"4px",
-          fontWeight:"600", fontFamily:"'Arial',sans-serif", whiteSpace:"nowrap",
-          flexShrink:0,
-        }}>{c.cat}</span>
+        {!isMobile && (
+          <span style={{
+            background:c.bg, color:c.color, border:`1px solid ${c.border}`,
+            fontSize:"0.62rem", padding:"3px 8px", borderRadius:"4px",
+            fontWeight:"600", fontFamily:"'Arial',sans-serif", whiteSpace:"nowrap",
+            flexShrink:0,
+          }}>{c.cat}</span>
+        )}
 
         {/* Toggle */}
         <span style={{color:"#bdc3c7", fontSize:"0.75rem", flexShrink:0}}>{open ? "▲" : "▼"}</span>
@@ -209,6 +211,13 @@ export default function App() {
   const [yearFilter, setYearFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [expandedWod, setExpandedWod] = useState(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const years = [...new Set(WORKOUTS.map(w => w.year))];
 
@@ -224,7 +233,7 @@ export default function App() {
     header: {
       background:"#ffffff",
       borderBottom:"2px solid #e8ecf0",
-      padding:"28px 28px 0",
+      padding: isMobile ? "20px 16px 0" : "28px 28px 0",
       position:"sticky", top:0, zIndex:100,
       boxShadow:"0 2px 12px rgba(0,0,0,0.06)",
     },
@@ -232,24 +241,24 @@ export default function App() {
     logo: {
       display:"inline-block",
       background:"#1a252f", color:"#f4f6f9",
-      fontWeight:"900", fontSize:"1.3rem",
+      fontWeight:"900", fontSize: isMobile ? "1.1rem" : "1.3rem",
       padding:"7px 14px", borderRadius:"6px",
       letterSpacing:"-0.03em", fontFamily:"'Arial Black', sans-serif",
     },
-    title: { margin:"0 0 2px", fontSize:"1.6rem", fontWeight:"900", letterSpacing:"-0.04em", color:"#1a252f", fontFamily:"'Arial Black', sans-serif" },
-    subtitle: { margin:0, color:"#7f8c8d", fontSize:"0.75rem", letterSpacing:"0.1em", textTransform:"uppercase" },
-    tabs: { display:"flex", gap:"4px", marginTop:"20px" },
+    title: { margin:"0 0 2px", fontSize: isMobile ? "1.3rem" : "1.6rem", fontWeight:"900", letterSpacing:"-0.04em", color:"#1a252f", fontFamily:"'Arial Black', sans-serif" },
+    subtitle: { margin:0, color:"#7f8c8d", fontSize: isMobile ? "0.65rem" : "0.75rem", letterSpacing:"0.1em", textTransform:"uppercase" },
+    tabs: { display:"flex", gap:"4px", marginTop:"20px", overflowX: "auto", whiteSpace: "nowrap" },
     tabBtn: (active) => ({
       background: active ? "#1a252f" : "transparent",
       color: active ? "#ffffff" : "#7f8c8d",
-      border:"none", padding:"10px 20px",
+      border:"none", padding: isMobile ? "10px 14px" : "10px 20px",
       fontFamily:"'Arial Black', sans-serif",
-      fontWeight:"700", fontSize:"0.7rem",
+      fontWeight:"700", fontSize: isMobile ? "0.65rem" : "0.7rem",
       letterSpacing:"0.06em", cursor:"pointer",
       borderRadius:"6px 6px 0 0", transition:"all 0.15s",
       textTransform:"uppercase",
     }),
-    main: { maxWidth:"1100px", margin:"0 auto", padding:"28px" },
+    main: { maxWidth:"1100px", margin:"0 auto", padding: isMobile ? "16px" : "28px" },
     card: (expanded, yc) => ({
       background:"#ffffff",
       border:`1px solid ${expanded ? yc+"88" : "#e8ecf0"}`,
@@ -351,7 +360,7 @@ export default function App() {
                   </div>
 
                   {/* Cards grid */}
-                  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:"10px"}}>
+                  <div style={{display:"grid",gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill,minmax(300px,1fr))",gap:"10px"}}>
                     {wods.map(w => {
                       const isExp = expandedWod === w.id;
                       return (
@@ -434,7 +443,7 @@ export default function App() {
                     <div style={{width:"32px",fontWeight:"900",fontSize:i<3?"1.1rem":"0.8rem",color:textColor,textAlign:"center",flexShrink:0,fontFamily:"'Arial Black',sans-serif"}}>
                       {medal||`#${i+1}`}
                     </div>
-                    <div style={{width:"190px",flexShrink:0,fontWeight:i<3?"700":"400",fontSize:"0.84rem",color:i<3?"#1a252f":"#5d6d7e",fontFamily:"'Arial',sans-serif"}}>
+                    <div style={{width: isMobile ? "120px" : "190px",flexShrink:0,fontWeight:i<3?"700":"400",fontSize: isMobile ? "0.75rem" : "0.84rem",color:i<3?"#1a252f":"#5d6d7e",fontFamily:"'Arial',sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>
                       {ex}
                     </div>
                     <div style={{flex:1}}>
@@ -447,10 +456,10 @@ export default function App() {
                         }}/>
                       </div>
                     </div>
-                    <div style={{width:"36px",textAlign:"right",fontWeight:"900",fontSize:"1rem",color:textColor,fontFamily:"'Arial Black',sans-serif",flexShrink:0}}>
+                    <div style={{width: isMobile ? "24px" : "36px",textAlign:"right",fontWeight:"900",fontSize: isMobile ? "0.9rem" : "1rem",color:textColor,fontFamily:"'Arial Black',sans-serif",flexShrink:0}}>
                       {cnt}
                     </div>
-                    <div style={{width:"100px",textAlign:"right",color:"#bdc3c7",fontSize:"0.65rem",flexShrink:0,fontFamily:"'Arial',sans-serif"}}>
+                    <div style={{width: isMobile ? "auto" : "100px", display: isMobile ? "none" : "block",textAlign:"right",color:"#bdc3c7",fontSize:"0.65rem",flexShrink:0,fontFamily:"'Arial',sans-serif"}}>
                       aparicion{cnt!==1?"es":""}
                     </div>
                   </div>
@@ -496,7 +505,7 @@ export default function App() {
               </p>
 
               {/* Already used + excluded */}
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}}>
+              <div style={{display:"grid",gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",gap:"10px"}}>
                 <div style={{background:"#fdf2f2",borderRadius:"8px",padding:"12px",border:"1px solid #f5c6c6"}}>
                   <div style={{fontWeight:"900",color:"#922b21",fontSize:"0.7rem",letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"6px",fontFamily:"'Arial Black',sans-serif"}}>
                     🚫 Usados este año
@@ -538,7 +547,7 @@ export default function App() {
 
                   <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
                     {items.map(c => (
-                      <CandidateRow key={c.mov} c={c} />
+                      <CandidateRow key={c.mov} c={c} isMobile={isMobile} />
                     ))}
                   </div>
                 </div>
